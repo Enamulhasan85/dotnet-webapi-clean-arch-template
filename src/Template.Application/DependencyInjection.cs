@@ -8,8 +8,6 @@ using Template.Application.Common.Services;
 using Template.Application.Features.Authentication.Commands;
 using Template.Application.Features.Authentication.DTOs;
 using Template.Application.Features.Authentication.Queries;
-using Template.Application.Features.Doctors.Services;
-using Template.Application.Features.Patients.Services;
 
 namespace Template.Application
 {
@@ -27,10 +25,6 @@ namespace Template.Application
 
             // Register common services
             services.AddScoped<IDispatcher, Dispatcher>();
-
-            // Register feature services
-            services.AddScoped<IPatientService, PatientService>();
-            services.AddScoped<IDoctorService, DoctorService>();
 
             // Register authentication handlers with their interfaces
             services.AddScoped<ICommandHandler<LoginCommand, Result<LoginResponseDto>>, LoginHandler>();

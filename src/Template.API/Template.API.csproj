@@ -30,8 +30,6 @@
   <ItemGroup>
     <Folder Include="Common\Models\" />
     <Folder Include="Controllers\V1\" />
-    <Folder Include="Controllers\V2\" />
-    <Folder Include="Settings\" />
   </ItemGroup>
 
 </Project>

@@ -1,7 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
-using Template.Application.Common.Commands;
 using Template.Application.Common.Interfaces;
-using Template.Application.Common.Queries;
 
 namespace Template.Application.Common.Services
 {

@@ -7,8 +7,6 @@ namespace Template.Infrastructure.Data.Contexts
     {
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
-        public DbSet<Patient> Patients { get; set; }
-        public DbSet<Doctor> Doctors { get; set; }
         public DbSet<UserProfile> UserProfiles { get; set; }
         // Add more DbSets as needed
 
@@ -18,8 +16,6 @@ namespace Template.Infrastructure.Data.Contexts
 
             // Apply only App-specific entity configurations
             modelBuilder.ApplyConfiguration(new Configurations.UserProfileConfiguration());
-            modelBuilder.ApplyConfiguration(new Configurations.PatientConfiguration());
-            modelBuilder.ApplyConfiguration(new Configurations.DoctorConfiguration());
         }
     }
 }

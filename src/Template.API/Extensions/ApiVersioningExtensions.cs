@@ -22,7 +22,7 @@ namespace Template.API.Extensions
                     new QueryStringApiVersionReader("version"),
                     // Header: X-Version: 2.0
                     new HeaderApiVersionReader("X-Version"),
-                    // URL segment: /api/v2.0/doctors
+                    // URL segment: /api/v2.0/resource
                     new UrlSegmentApiVersionReader(),
                     // Accept header: Accept: application/json;version=2.0
                     new MediaTypeApiVersionReader("version")

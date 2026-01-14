@@ -1,7 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Template.Application.Common.Interfaces;
 using Template.Infrastructure.Data;
-using Template.Infrastructure.Data.Repositories;
 
 namespace Template.Infrastructure.Configuration
 {
@@ -13,10 +12,6 @@ namespace Template.Infrastructure.Configuration
         public static IServiceCollection AddRepositoryConfiguration(
             this IServiceCollection services)
         {
-            // Register specific repositories
-            services.AddScoped<IPatientRepository, PatientRepository>();
-            services.AddScoped<IDoctorRepository, DoctorRepository>();
-
             // Register Unit of Work
             services.AddScoped<IUnitOfWork, UnitOfWork>();
 

@@ -4,7 +4,6 @@ using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore.Storage;
 using Template.Application.Common.Interfaces;
 using Template.Infrastructure.Data.Contexts;
-using Template.Infrastructure.Data.Repositories;
 
 namespace Template.Infrastructure.Data
 {
@@ -13,14 +12,9 @@ namespace Template.Infrastructure.Data
         private readonly AppDbContext _context;
         private IDbContextTransaction? _currentTransaction;
 
-        public IPatientRepository Patients { get; }
-        public IDoctorRepository Doctors { get; }
-
         public UnitOfWork(AppDbContext context)
         {
             _context = context;
-            Patients = new PatientRepository(_context);
-            Doctors = new DoctorRepository(_context);
         }
 
         public async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
