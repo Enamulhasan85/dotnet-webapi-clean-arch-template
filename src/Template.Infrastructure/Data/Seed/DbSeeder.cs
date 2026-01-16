@@ -1,8 +1,8 @@
-using AspNetCore.Identity.MongoDbCore.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using MongoDB.Bson;
+using MongoDB.Driver;
 using Template.Application.Common.Settings;
 using Template.Domain.Identity;
 
@@ -11,26 +11,32 @@ namespace Template.Infrastructure.Data.Seed
     public class DbSeeder
     {
         private readonly UserManager<ApplicationUser> _userManager;
-        private readonly RoleManager<MongoIdentityRole<ObjectId>> _roleManager;
+        private readonly RoleManager<ApplicationRole> _roleManager;
         private readonly DefaultUsersAndRolesOptions _seedOptions;
         private readonly ILogger<DbSeeder> _logger;
+        private readonly IMongoDatabase _database;
 
         public DbSeeder(
             UserManager<ApplicationUser> userManager,
-            RoleManager<MongoIdentityRole<ObjectId>> roleManager,
+            RoleManager<ApplicationRole> roleManager,
             IOptions<DefaultUsersAndRolesOptions> seedOptions,
-            ILogger<DbSeeder> logger)
+            ILogger<DbSeeder> logger,
+            IMongoDatabase database)
         {
             _userManager = userManager;
             _roleManager = roleManager;
             _seedOptions = seedOptions.Value;
             _logger = logger;
+            _database = database;
         }
 
         public async Task SeedAsync()
         {
             try
             {
+                // Ensure database and collections exist
+                await CreateDbAsync();
+
                 // Seed roles
                 await SeedRolesAsync(_seedOptions.Roles);
 
@@ -44,13 +50,41 @@ namespace Template.Infrastructure.Data.Seed
             }
         }
 
+        private async Task CreateDbAsync()
+        {
+            // Check connection
+            try
+            {
+                await _database.RunCommandAsync((Command<BsonDocument>)"{ping:1}");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Could not connect to MongoDB. Please check your connection string and ensure the database server is running.");
+                throw;
+            }
+
+            var collections = await _database.ListCollectionNames().ToListAsync();
+            
+            if (!collections.Contains("roles"))
+            {
+                await _database.CreateCollectionAsync("roles");
+                _logger.LogInformation("Collection 'roles' created");
+            }
+
+            if (!collections.Contains("users"))
+            {
+                await _database.CreateCollectionAsync("users");
+                _logger.LogInformation("Collection 'users' created");
+            }
+        }
+
         private async Task SeedRolesAsync(List<string> roles)
         {
             foreach (var roleName in roles)
             {
                 if (!await _roleManager.RoleExistsAsync(roleName))
                 {
-                    var role = new MongoIdentityRole<ObjectId>(roleName);
+                    var role = new ApplicationRole(roleName);
                     var result = await _roleManager.CreateAsync(role);
 
                     if (result.Succeeded)

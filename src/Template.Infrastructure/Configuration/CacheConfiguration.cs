@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using StackExchange.Redis;
 using Template.Application.Common.Settings;
 
 namespace Template.Infrastructure.Configuration
@@ -27,11 +28,11 @@ namespace Template.Infrastructure.Configuration
                 options.ExpirationScanFrequency = TimeSpan.FromMinutes(5);
             });
 
-            // services.AddSingleton<IConnectionMultiplexer>(sp =>
-            // {
-            //     var redisConnection = sp.GetRequiredService<IConfiguration>().GetConnectionString("Redis");
-            //     return ConnectionMultiplexer.Connect(redisConnection!);
-            // });
+            services.AddSingleton<IConnectionMultiplexer>(sp =>
+            {
+                var redisConnection = sp.GetRequiredService<IConfiguration>().GetConnectionString("Redis");
+                return ConnectionMultiplexer.Connect(redisConnection!);
+            });
 
             return services;
         }

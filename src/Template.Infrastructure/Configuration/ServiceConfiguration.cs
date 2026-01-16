@@ -1,9 +1,9 @@
-using AspNetCore.Identity.MongoDbCore.Infrastructure;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using MongoDbGenericRepository;
 using Template.Application.Common.Interfaces;
+using Template.Application.Common.Settings;
 using Template.Infrastructure.Repositories;
 using Template.Infrastructure.Services;
 
@@ -19,6 +19,7 @@ namespace Template.Infrastructure.Configuration
             IConfiguration configuration)
         {
             // Register infrastructure services
+            services.AddSingleton<ICacheService, RedisCacheService>();
             services.AddScoped<ICurrentUserService, CurrentUserService>();
             services.AddScoped<ITokenService, TokenService>();
             services.AddScoped<INotificationService, NotificationService>();
