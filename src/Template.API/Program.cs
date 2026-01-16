@@ -2,7 +2,6 @@ using Microsoft.EntityFrameworkCore;
 using Template.API.Extensions;
 using Template.Application;
 using Template.Infrastructure;
-using Template.Infrastructure.Data.Contexts;
 
 namespace Template.API
 {
@@ -18,10 +17,7 @@ namespace Template.API
 
             var app = builder.Build();
 
-            // Migrate databases
-            await app.MigrateDatabaseAsync();
-
-            // Seed database with default data
+            // Seed the database with default users and roles
             await app.SeedDatabaseAsync();
 
             if (app.Environment.IsDevelopment())
