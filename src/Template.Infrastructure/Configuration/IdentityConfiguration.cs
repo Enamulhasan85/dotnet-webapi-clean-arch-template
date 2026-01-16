@@ -1,49 +1,60 @@
+using AspNetCore.Identity.MongoDbCore.Extensions;
+using AspNetCore.Identity.MongoDbCore.Infrastructure;
+using AspNetCore.Identity.MongoDbCore.Models;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using MongoDB.Bson;
 using Template.Domain.Identity;
-using Template.Infrastructure.Data.Contexts;
 
 namespace Template.Infrastructure.Configuration
 {
-    /// <summary>
-    /// Identity configuration and setup
-    /// </summary>
     public static class IdentityConfiguration
     {
         public static IServiceCollection AddIdentityConfiguration(
-            this IServiceCollection services)
+           this IServiceCollection services,
+           IConfiguration configuration)
         {
-            services.AddIdentity<ApplicationUser, IdentityRole>(options =>
+            var appSettings = configuration.GetSection("MongoDbSettings").Get<MongoDbSettings>();
+
+            // Configure MongoDB Identity
+            var mongoDbIdentityConfiguration = new MongoDbIdentityConfiguration
             {
-                // Password settings
-                options.Password.RequiredLength = 8;
-                options.Password.RequireNonAlphanumeric = true;
-                options.Password.RequireUppercase = true;
-                options.Password.RequireLowercase = true;
-                options.Password.RequireDigit = true;
-                options.Password.RequiredUniqueChars = 1;
+                MongoDbSettings = appSettings,
+                IdentityOptionsAction = options =>
+                {
+                    // Password settings
+                    options.Password.RequiredLength = 8;
+                    options.Password.RequireNonAlphanumeric = false;
+                    options.Password.RequireUppercase = true;
+                    options.Password.RequireLowercase = true;
+                    options.Password.RequireDigit = true;
+                    options.Password.RequiredUniqueChars = 1;
 
-                // Lockout settings
-                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
-                options.Lockout.MaxFailedAccessAttempts = 5;
-                options.Lockout.AllowedForNewUsers = true;
+                    // Lockout settings
+                    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+                    options.Lockout.MaxFailedAccessAttempts = 5;
+                    options.Lockout.AllowedForNewUsers = true;
 
-                // User settings
-                options.User.RequireUniqueEmail = true;
-                options.User.AllowedUserNameCharacters = 
-                    "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._@+";
+                    // User settings
+                    options.User.RequireUniqueEmail = true;
+                    options.User.AllowedUserNameCharacters =
+                        "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._@+";
 
-                // Sign-in settings
-                options.SignIn.RequireConfirmedEmail = false; // Set to true in production
-                options.SignIn.RequireConfirmedPhoneNumber = false;
-                options.SignIn.RequireConfirmedAccount = false;
+                    // Sign-in settings
+                    options.SignIn.RequireConfirmedEmail = true;
+                    options.SignIn.RequireConfirmedPhoneNumber = true;
+                    options.SignIn.RequireConfirmedAccount = false;
 
-                // Token settings
-                options.Tokens.EmailConfirmationTokenProvider = TokenOptions.DefaultEmailProvider;
-                options.Tokens.PasswordResetTokenProvider = TokenOptions.DefaultEmailProvider;
-            })
-            .AddEntityFrameworkStores<IdentityDbContext>()
-            .AddDefaultTokenProviders();
+                    // Token settings
+                    options.Tokens.EmailConfirmationTokenProvider = TokenOptions.DefaultEmailProvider;
+                    options.Tokens.PasswordResetTokenProvider = TokenOptions.DefaultEmailProvider;
+                }
+            };
+
+            services.ConfigureMongoDbIdentity<ApplicationUser, MongoIdentityRole<ObjectId>, ObjectId>(mongoDbIdentityConfiguration)
+                .AddDefaultTokenProviders()
+                .AddSignInManager<SignInManager<ApplicationUser>>();
 
             return services;
         }

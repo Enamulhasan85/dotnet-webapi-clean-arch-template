@@ -1,6 +1,10 @@
+using AspNetCore.Identity.MongoDbCore.Infrastructure;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
+using MongoDbGenericRepository;
 using Template.Application.Common.Interfaces;
-using Template.Application.Common.Services;
+using Template.Infrastructure.Repositories;
 using Template.Infrastructure.Services;
 
 namespace Template.Infrastructure.Configuration
@@ -11,13 +15,21 @@ namespace Template.Infrastructure.Configuration
     public static class ServiceConfiguration
     {
         public static IServiceCollection AddInfrastructureServicesConfiguration(
-            this IServiceCollection services)
+            this IServiceCollection services,
+            IConfiguration configuration)
         {
             // Register infrastructure services
             services.AddScoped<ICurrentUserService, CurrentUserService>();
-            services.AddScoped<IDateTimeService, DateTimeService>();
             services.AddScoped<ITokenService, TokenService>();
             services.AddScoped<INotificationService, NotificationService>();
+
+            services.AddSingleton<IMongoDbContext>(sp =>
+            {
+                var settings = sp.GetRequiredService<IOptions<MongoDbSettings>>().Value;
+                return new MongoDbContext(settings.ConnectionString, settings.DatabaseName);
+            });
+
+            services.AddScoped(typeof(IRepository<,>), typeof(MongoRepository<,>));
 
             return services;
         }

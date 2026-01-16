@@ -14,28 +14,24 @@ namespace Template.Infrastructure.Configuration
             this IServiceCollection services,
             IConfiguration configuration)
         {
-            // Get cache settings from configuration
-            var cacheSettings = configuration.GetSection("CacheSettings").Get<CacheOptions>();
 
-            if (cacheSettings == null)
-            {
-                // Use default settings if not configured
-                cacheSettings = new CacheOptions();
-            }
+            var memoryCacheSettings = configuration.GetSection("MemoryCacheSettings").Get<InMemoryCacheOptions>() ?? new InMemoryCacheOptions();
 
-            // Configure the settings for DI
             services.Configure<CacheOptions>(configuration.GetSection("CacheSettings"));
+            services.Configure<InMemoryCacheOptions>(configuration.GetSection("MemoryCacheSettings"));
 
-            // Configure memory cache
             services.AddMemoryCache(options =>
             {
-                options.SizeLimit = cacheSettings.MaxCacheSize;
-                options.CompactionPercentage = 0.05; // Remove 5% when cache is full
+                options.SizeLimit = memoryCacheSettings.MaxCacheSize;
+                options.CompactionPercentage = 0.05;
                 options.ExpirationScanFrequency = TimeSpan.FromMinutes(5);
             });
 
-            // Note: For distributed cache (Redis), add the appropriate package and uncomment:
-            // services.AddStackExchangeRedisCache(options => { ... });
+            // services.AddSingleton<IConnectionMultiplexer>(sp =>
+            // {
+            //     var redisConnection = sp.GetRequiredService<IConfiguration>().GetConnectionString("Redis");
+            //     return ConnectionMultiplexer.Connect(redisConnection!);
+            // });
 
             return services;
         }
