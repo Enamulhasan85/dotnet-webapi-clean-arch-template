@@ -20,4 +20,8 @@
     <ProjectReference Include="..\Template.Domain\Template.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Common\Events\" />
+  </ItemGroup>
+
 </Project>

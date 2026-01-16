@@ -1,7 +1,5 @@
 using System.ComponentModel.DataAnnotations;
 using Template.Domain.Common;
-using Template.Domain.Enums;
-using Template.Domain.ValueObjects;
 
 namespace Template.Domain.Entities;
 
@@ -19,9 +17,9 @@ public class UserProfile : AuditableEntity<int>
     [MaxLength(100)]
     public string LastName { get; set; } = string.Empty;
 
-    public Email? Email { get; set; }
-    public PhoneNumber? PhoneNumber { get; set; }
-    public Address? Address { get; set; }
+    public string? Email { get; set; }
+    public string? PhoneNumber { get; set; }
+    public string? Address { get; set; }
     public DateTime? DateOfBirth { get; set; }
 
     [MaxLength(500)]
@@ -36,7 +34,7 @@ public class UserProfile : AuditableEntity<int>
           (DateTime.Today.DayOfYear < DateOfBirth.Value.DayOfYear ? 1 : 0)
         : null;
 
-    public void UpdateContactInfo(Email? email = null, PhoneNumber? phone = null, Address? address = null)
+    public void UpdateContactInfo(string? email = null, string? phone = null, string? address = null)
     {
         if (email != null) Email = email;
         if (phone != null) PhoneNumber = phone;
