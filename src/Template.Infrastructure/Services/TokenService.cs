@@ -5,7 +5,6 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Template.Application.Common.Interfaces;
 using Template.Application.Common.Settings;
-using Template.Domain.Identity;
 
 namespace Template.Infrastructure.Services
 {
@@ -18,14 +17,30 @@ namespace Template.Infrastructure.Services
             _jwtSettings = jwtOptions.Value;
         }
 
-        public async Task<string> GenerateTokenAsync(string userId, string email, IEnumerable<string> roles, bool rememberMe = false)
+        public async Task<string> GenerateTokenAsync(
+            string userId, string email, IEnumerable<string> roles,
+            bool rememberMe = false, string? userName = null, string? fullName = null
+        )
         {
             var claims = new List<Claim>
             {
                 new Claim(JwtRegisteredClaimNames.Sub, userId),
                 new Claim(JwtRegisteredClaimNames.Email, email),
-                new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
+                new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
+                new Claim(ClaimTypes.NameIdentifier, userId)
             };
+
+            // Add username claim
+            if (!string.IsNullOrEmpty(userName))
+            {
+                claims.Add(new Claim(ClaimTypes.Name, userName));
+            }
+
+            // Add fullname claim
+            if (!string.IsNullOrEmpty(fullName))
+            {
+                claims.Add(new Claim("FullName", fullName));
+            }
 
             // Add role claims
             claims.AddRange(roles.Select(role => new Claim(ClaimTypes.Role, role)));
@@ -49,7 +64,12 @@ namespace Template.Infrastructure.Services
 
         public async Task<string> GenerateRefreshTokenAsync()
         {
-            return await Task.FromResult(Convert.ToBase64String(Guid.NewGuid().ToByteArray()));
+            var randomNumber = new byte[32];
+            using (var rng = System.Security.Cryptography.RandomNumberGenerator.Create())
+            {
+                rng.GetBytes(randomNumber);
+                return await Task.FromResult(Convert.ToBase64String(randomNumber));
+            }
         }
 
         public async Task<bool> ValidateTokenAsync(string token)
@@ -76,36 +96,6 @@ namespace Template.Infrastructure.Services
             {
                 return await Task.FromResult(false);
             }
-        }
-
-        public ClaimsPrincipal? GetPrincipalFromExpiredToken(string token)
-        {
-            var tokenValidationParameters = new TokenValidationParameters
-            {
-                ValidateAudience = true,
-                ValidateIssuer = true,
-                ValidIssuer = _jwtSettings.Issuer,
-                ValidAudience = _jwtSettings.Audience,
-                ValidateIssuerSigningKey = true,
-                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtSettings.Secret)),
-                ValidateLifetime = false
-            };
-
-            var tokenHandler = new JwtSecurityTokenHandler();
-            try
-            {
-                return tokenHandler.ValidateToken(token, tokenValidationParameters, out _);
-            }
-            catch
-            {
-                return null;
-            }
-        }
-
-        // Legacy method for backward compatibility
-        public async Task<string> GenerateJwtTokenAsync(ApplicationUser user)
-        {
-            return await GenerateTokenAsync(user.Id, user.Email ?? "", new List<string>());
         }
     }
 }
